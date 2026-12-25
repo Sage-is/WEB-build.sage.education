@@ -203,5 +203,9 @@
       "url": "https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers",
       "note": "What the offline file in step 8 does, and why it needs HTTPS."
     }
-  ]
+  ],
+  "share": {
+    "image": "/assets/share/lamplighter-lesson.png",
+    "alt": "A pixel-art castle hall breaking apart into square tiles, beside the words Build your own Gothic game."
+  }
 }

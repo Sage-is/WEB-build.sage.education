@@ -26,15 +26,17 @@ describe("hosted projects", () => {
       }
     });
 
-    test(`${slug}: the lesson proves every step and links to the hosted commit`, () => {
+    test(`${slug}: the lesson proves every step and pins its source links to a commit`, () => {
       const overlay = read("data", "overlays", `${slug}.json`);
       const entry = read("data", "first-party", `${slug}.json`);
       expect(entry.repo).toBe(source.repo);
       expect(overlay.sourceHash).toBe(entryHash(overlay.steps));
+      // The pin may be older than the hosted build: links are part of a step, so
+      // moving them changes sourceHash and clears learners' ticks.
       for (const step of overlay.steps) {
         expect(step.check?.trim()).toBeTruthy();
         for (const { url } of step.links ?? [])
-          if (url.startsWith(source.repo)) expect(url).toStartWith(`${source.repo}/blob/${source.commit}/`);
+          if (url.startsWith(source.repo)) expect(url.slice(source.repo.length)).toMatch(/^\/blob\/[0-9a-f]{40}\//);
       }
     });
   }

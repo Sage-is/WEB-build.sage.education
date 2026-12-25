@@ -1,3 +1,5 @@
+{# The tool advice sits right above step 1, once per lesson. #}
+{% if index == 0 %}{% include "component/ai-tools.njk" %}{% endif %}
 {# expects: step, index, slug, labelMeta. progress.js sets data-on when the step is ticked. #}
 <article id="step-{{ index }}" data-step-card
          style="{{ ui.card }}; --mb:1rem; --bc-on:var(--c-done); --bgc-on:var(--c-done-bg)">

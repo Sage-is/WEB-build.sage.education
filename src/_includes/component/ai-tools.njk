@@ -1,0 +1,21 @@
+{# Which AI tool to use. Names and links live in _data/aiTools.json.
+   set brief = true to leave out the install commands (home page). #}
+<aside aria-label="Choose your AI tool" style="{{ ui.panel }}; --mb:1rem; --size:0.9rem">
+  <p style="--m:0"><strong>Choose your AI tool.</strong> WE and DELEGATE steps need an agent that can edit files and run commands on your computer.</p>
+  <p style="--m:0.6rem 0 0">
+    <a href="{{ aiTools.mini.url }}" rel="noopener" style="--d:inline-flex; --ai:center; --minh:2.75rem; --p:0 1rem; --radius:0.4rem; --bg:var(--c-ink); --c:var(--c-paper); --td:none; --weight:700">Build it with {{ aiTools.mini.name }}</a>
+  </p>
+  <p style="--m:0.6rem 0 0">
+    It is ours, free and open source, with your files, the agent and a preview in one window. This is an early release for Macs with Apple silicon.
+  </p>
+  {% if not brief %}
+  <details style="--mt:0.6rem">
+    <summary>install with Homebrew</summary>
+    <pre style="--p:0.8rem; --c:black; --bg:white; --radius:0.4rem; --ws:pre-wrap">{% for line in aiTools.mini.install %}{{ line }}
+{% endfor %}</pre>
+  </details>
+  {% endif %}
+  <p style="--m:0.6rem 0 0">
+    {% for t in aiTools.others %}{% if loop.last %} and {% endif %}<a href="{{ t.url }}" rel="noopener">{{ t.name }}</a>{% if not loop.last and loop.revindex > 2 %}, {% endif %}{% endfor %} also work well. If you already have one, use it. The prompts are the same.
+  </p>
+</aside>
