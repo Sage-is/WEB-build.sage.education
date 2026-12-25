@@ -1,0 +1,207 @@
+{
+  "slug": "lamplighter",
+  "sourceHash": "sha256:a086d8c67d294b93a7bae66e99209adb77cee1c2de493f933ff00254b196c803",
+  "generatedAt": "2026-12-25T00:00:00Z",
+  "generator": {
+    "model": "claude-opus-5-6",
+    "promptVersion": 1
+  },
+  "reviewStatus": "auto",
+  "level": "advanced",
+  "levelReason": "Each piece is a few evenings. Together they are a capstone, because the pieces must work as one game: a view worked out from a flat map, levels that are random and still fair, and one rule that gives the player a real choice.",
+  "timeEstimate": "multi-week",
+  "title": "Build your own Gothic first-person game (a browser dungeon crawler)",
+  "summary": "Build a first-person game that runs in any browser, with no game engine and no downloads. You start by playing ours, The Lamplighter, and taking it apart. Then you build your own, one working piece at a time, and test each piece before you move on. You will have a real game at the end. What no lesson can hand you is years of tuning with players, which is why the last step sends you to find your first one.",
+  "whatYoullLearn": [
+    "Draw a 3D view from a flat map by casting one ray for each column of the screen",
+    "Get a strong look from four shades and a small library of shared tiles",
+    "Grow levels from a seed, and test thousands of them to prove that none can trap the player",
+    "Design one rule that makes the player choose, then learn from a real player whether it works",
+    "Decide which parts to hand to an agent, and check its work with proof instead of trust"
+  ],
+  "whatYouWontGet": [
+    "You will not get a full copy of The Lamplighter. Its five chapters, bosses, drawn figures and music go well past these eight steps.",
+    "Our game is not finished either. Chapters three to five have only the basic lamp rules. We have not tested it on real phones or tuned it with real players.",
+    "It does not work with a screen reader. The world is drawn as a picture, so a player who cannot see it needs a different design, not a label.",
+    "There is no multiplayer, no online scores and no accounts. Everything stays in the player's browser."
+  ],
+  "prerequisites": [
+    "You can read JavaScript and follow a loop, an array and a function. You do not need any game or 3D maths experience.",
+    "Node 20 or later, a code editor and a current browser",
+    "An AI assistant that can edit files and run commands in a folder",
+    "One finished intermediate build, or the same experience with splitting work into steps",
+    "A free account with a static host, for the last step"
+  ],
+  "moatLessons": [
+    {
+      "tag": "execution-polish",
+      "lesson": "Players pay for games that have been played, watched and changed hundreds of times. Every distance, speed and pause in a good game is a number somebody tuned. An agent can write the rule in a minute, but it cannot tell you whether the rule is fun. Keep your numbers in one place, change one at a time, and watch someone new after each change."
+    },
+    {
+      "tag": "content-rights",
+      "lesson": "Famous worlds and characters belong to someone, and that is a large part of what big studios sell. The Lamplighter draws on books that are old enough to be in the public domain, such as The Castle of Otranto from 1764, so anyone may build on them. Before you borrow a story, a font or a sound, find out who owns it and write the answer in your README."
+    }
+  ],
+  "steps": [
+    {
+      "label": "MANUALLY",
+      "title": "Play the finished game, test three predictions, and write your brief",
+      "body": "Start with the result, because you will build better once you have seen how it works. Open the game with the button below. Before you touch each control, write down what you think it will do, then try it. First, press Tile grid and look at how the walls are made. Second, scroll down and drag \"Merge similar tiles\" to the right. Third, find a skeleton, and walk towards it once with the lamp open and once with it dim. Then write one page about your own game: the place, the goal, and one choice where the player always gives something up. In ours, an open lamp shows you more but lets others see you. The game has Gothic horror themes. It also has lightning flashes, which the Lightning button turns off.",
+      "why": "Only you can decide what your game is about, and a prediction only teaches you something if you made it yourself.",
+      "check": "You have three predictions with what really happened beside each one, and your brief finishes this sentence: \"The player gains ___ but gives up ___.\"",
+      "links": [
+        {
+          "label": "Play The Lamplighter",
+          "url": "/play/lamplighter/#otranto-1764"
+        }
+      ],
+      "prompt": null
+    },
+    {
+      "label": "DELEGATE",
+      "title": "Set up the page, the game loop and a one-file packer",
+      "body": "You need a canvas to draw on, a loop that runs the rules at a steady pace, and a way to read keys and touches. You also want the packer now, not at the end. The packer copies every script into one HTML file, so a friend can play by opening it. Built on day one, it keeps you honest: anything that needs a server or a download breaks at once, while it is still easy to fix.",
+      "why": "This is standard setup with a clear result, so checking it costs you less than watching it being typed.",
+      "check": "You open dist/game.html straight from your disk, a marker moves when you press W, A, S and D, and the browser's network panel shows no requests except the file itself.",
+      "links": [
+        {
+          "label": "Compare: our packer",
+          "url": "https://github.com/Sage-is/lamplighter/blob/cc06eac1407969a24ccb646ea489ba3af3985120/tools/pack.py"
+        }
+      ],
+      "prompt": "Set up a small browser game in plain JavaScript with no dependencies. Requirements:\n\n- Files: src/index.html, src/engine.js (drawing), src/game.js (state, rules, input) and tools/pack.mjs, plus a package.json where pack builds dist/game.html and start packs it and opens it\n- Load the files with plain script tags in that order, not modules, because browsers block modules when a page is opened from disk. engine.js defines one global called Engine\n- A 256x240 canvas scaled up with image-rendering: pixelated, filling the width of a phone\n- Keep all game state in one plain object called g, so it can be saved as JSON later\n- Split the loop into step(dt), which changes state, and draw(), which only draws. Limit dt to 50 ms so a slow frame never jumps\n- Input: W and S walk forwards and back the way the player faces, A and D step sideways, the arrow keys turn, plus touch buttons at least 44 pixels high. Clear held keys when the window loses focus\n- Until there is a 3D view, draw a flat background and a small arrow that moves with the keys and points the way the player faces\n- tools/pack.mjs runs on Node alone, puts every script inside one file at dist/game.html, and stops with an error if any src or href to another file is left"
+    },
+    {
+      "label": "WE",
+      "title": "Turn a flat map into a room you can walk through",
+      "body": "Your map is a grid of open and solid squares. To draw it in 3D, send one ray from the player through each of the 256 screen columns and measure how far it travels before it meets a wall. Near walls are drawn tall and far walls short. This is ray casting, the method early 3D games used. Then add light: each torch brightens the squares it can see, and brightness fades with distance. Draw in plain grey for now. You want to see the brightness numbers clearly before the next step changes them.",
+      "why": "The classic mistakes show up here as bent walls and gaps in corners, and you learn the maths by seeing each one and finding its cause.",
+      "check": "You can walk around a room without passing through walls. A flat wall looks straight, not curved, when you face it. A torch lights its own side of a wall and not the other.",
+      "links": [
+        {
+          "label": "Compare: our ray caster and light",
+          "url": "https://github.com/Sage-is/lamplighter/blob/cc06eac1407969a24ccb646ea489ba3af3985120/src/castle-tiles.js"
+        }
+      ],
+      "prompt": "Add a ray-cast first-person view to src/engine.js, using the page from the last step. Requirements:\n\n- The map is an object with w, h and an open array, where 1 is floor and 0 is wall. Put one hand-written 12x12 map with two rooms and a pillar in src/map.js, loaded first and also exported for Node\n- Cast one ray per column with a grid walk (DDA), so no wall corner is ever skipped. Use the distance along the view direction for wall height, not the length of the ray, or flat walls will look curved\n- Write brightness from 0 to 1 into a Float32Array of 256x192, and only then paint it as grey. Draw a small overhead map in the rows below. Give floor and ceiling pixels a brightness too, from their own distance and light\n- Torches have a position and a strength. When the map loads, work out light for each open square, skipping any whose straight line to the torch is blocked. A wall face takes the light of the open square in front of it, and unlit squares keep a brightness of 0.1\n- The player is a circle of radius 0.2 and slides along walls instead of sticking to them\n- Add Engine.sprite, which draws a small grid of brightness values standing in the room, scaled by distance and hidden behind walls. Keep the grids in src/engine.js, and use it to show each torch\n- Export Engine for Node as well when module exists, and add tests/engine.mjs, which checks one known wall distance and that a wall blocks a torch\n- Out of scope: wall patterns, enemies and any drawing library"
+    },
+    {
+      "label": "WE",
+      "title": "Give it a look: four shades and a shared set of tiles",
+      "body": "Old consoles could show only a few colours, so artists placed dots in patterns to suggest the shades between. That is dithering. You compare each pixel's brightness with a small repeating pattern and round it to one of four shades. Then go one step further, as the game does. Cut many views of your room into 4x4 blocks, merge the blocks that look alike, and keep the result as a tile library. While you play, swap each block of the picture for the closest tile. Fewer tiles give a rougher and stranger picture, which is what you saw when you dragged the slider. Plain walls hide this effect, so you add bricks first.",
+      "why": "How rough is too rough is a matter of taste, so you need to be watching the screen and changing the numbers yourself.",
+      "check": "The view uses only four shades, and the number of tiles is on screen. The picture stays completely still when you do. Dragging the tile limit from 256 down to 16 makes the bricks on a torch-lit wall visibly break up.",
+      "links": [
+        {
+          "label": "Compare: our dithering and tile matching",
+          "url": "https://github.com/Sage-is/lamplighter/blob/cc06eac1407969a24ccb646ea489ba3af3985120/src/castle-tiles.js"
+        },
+        {
+          "label": "Compare: how we bake the tile library",
+          "url": "https://github.com/Sage-is/lamplighter/blob/cc06eac1407969a24ccb646ea489ba3af3985120/tools/bake.js"
+        }
+      ],
+      "prompt": "Add dithering and a shared tile library to src/engine.js, working on its brightness array. Requirements:\n\n- First draw bricks on the walls by formula, with dark mortar lines and small differences between bricks. Then turn brightness into four shades with a fixed 4x4 Bayer pattern tied to screen position. Do not use a method that passes error to nearby pixels, because it shimmers when the view turns\n- Paint the four shades from a palette of four colours held in one array. Draw sprites through the same pattern\n- Add tools/bake.mjs, which runs on Node, renders src/map.js from about 100 open spots and directions, and cuts each dithered view into 4x4 blocks\n- Count identical blocks, keep the most common ones up to a limit of 256, and always keep the four solid blocks. Write them, most common first, to src/library.js as one global called LIBRARY, loaded before engine.js\n- While playing, replace each 4x4 block with the closest library tile, measured as the sum of squared shade differences\n- Remember the answer for each block already matched, so a block seen before costs one lookup\n- Show the library size and the number of different tiles on screen, with a button that turns tile matching off and a slider from 8 to 256 that uses only the first tiles in the library. Give the keys back to the game after the slider is used\n- Recalculate the picture only when something visible has changed: the player, the light, a setting or anything that moves"
+    },
+    {
+      "label": "WE",
+      "title": "Grow levels from a seed, and prove that none of them can trap you",
+      "body": "A seed is a short word that starts a random number generator. The same seed always gives the same numbers, so it always gives the same level. Build each level from small pieces that only fit beside pieces with a matching edge, a method called Wave Function Collapse. Then place a key, a locked door and an exit. Here is the danger: now and then, the key may land behind its own door. You could play for weeks and never see it. So write a test that walks thousands of levels and checks the order in which things can be reached. This is a big step, so work in two halves. The prompt stops after the levels and their test. Check them, then ask for the rest.",
+      "why": "The rule \"no level can trap the player\" is a promise to your players, and you should see the test fail once before you trust it.",
+      "check": "The same seed draws the same map twice. The test passes on 3,000 levels. When you put the key behind the door on purpose, the test fails and names the seed.",
+      "links": [
+        {
+          "label": "Compare: our level builder",
+          "url": "https://github.com/Sage-is/lamplighter/blob/cc06eac1407969a24ccb646ea489ba3af3985120/src/levels.js"
+        },
+        {
+          "label": "Compare: our test of 3,000 plans",
+          "url": "https://github.com/Sage-is/lamplighter/blob/cc06eac1407969a24ccb646ea489ba3af3985120/tests/plans.js"
+        }
+      ],
+      "prompt": "Add seeded levels in src/levels.js, and a test that proves they are fair. Requirements:\n\n- One global called Levels, also exported for Node, with make(seed) returning the map object that engine.js already uses, plus start, key, door and exit positions and a list of torches\n- Turn the seed text into a number and use a small generator written in the file. Never call Math.random here.\n- Build a 25x25 map from 6x6 pieces, each 5x5 squares, sharing their border squares. Include at least a room, a corridor, a corner and a junction, each turned four ways\n- Settle the square with the fewest choices left, then remove neighbours' pieces whose edges no longer match. If a square has none left, start again from the next random numbers\n- Keep the largest connected area. Choose a door square that splits it in two, then put the start and the key on one side and the exit on the other\n- tests/levels.mjs makes 3,000 levels and floods each from the start. The key must be reachable with the door shut, the exit must not be, and both must be reachable with it open. On failure, print the seed and which promise broke, then exit with an error. Stop here and wait for me before the rest\n- Second half: in game.js, use these levels instead of src/map.js. The seed comes from the address after #, or is candle when there is none. Show the key and the exit with Engine.sprite, and give the door its own wall pattern. Its square counts as wall until the player walks into it with the key, and then the light is worked out again\n- Reaching the exit shows a message and starts a level from the seed plus a number, and puts the new seed in the address. Change tools/bake.mjs to use ten seeded levels, and run it again"
+    },
+    {
+      "label": "WE",
+      "title": "Make the lamp the central choice, and find out if it works",
+      "body": "This step turns a building into a game. Opening the lamp lets you see farther, but guards notice you from farther away. Dimming it hides you, but you walk in the dark. A choice like this only works if both sides cost something. If one is always best, players find it in a minute and the choice is gone. A test can prove that the rule does what you wrote. Only a player can tell you whether it feels like a choice, so this step needs both. It is a big step, so the prompt stops after the lamp and the dark. Try them, then ask for the guards. If your brief has a different central choice, change the prompt to match it.",
+      "why": "Whether the choice feels fair is a design decision, and you find that out by playing, changing one number and playing again.",
+      "check": "The test shows that a guard notices an open lamp from farther away than a dim one. Then one other person plays for five minutes and can tell you, in their own words, why you would ever dim the lamp.",
+      "links": [
+        {
+          "label": "Compare: our lamp rules",
+          "url": "https://github.com/Sage-is/lamplighter/blob/cc06eac1407969a24ccb646ea489ba3af3985120/src/game.js"
+        },
+        {
+          "label": "Compare: how we test that the lamp pays off",
+          "url": "https://github.com/Sage-is/lamplighter/blob/cc06eac1407969a24ccb646ea489ba3af3985120/tests/lamp.js"
+        }
+      ],
+      "prompt": "Add a lamp and guards to src/game.js, so that light helps the player and gives them away. Requirements:\n\n- The L key and a touch button open and dim the lamp. Open, it adds light around the player and burns oil, about 60 seconds for a full lamp. Standing near a torch refills it in about 4. Lower the base light from 0.1 almost to black, so that dimming the lamp costs something. Show the oil and the lamp under the view, and keep the numbers in one RULES object in src/rules.js. Stop here and wait for me before the rest\n- Second half: Levels.make also returns three guard positions, at least 8 squares from the start. A guard rests, searches or chases. Draw it with Engine.sprite, lit by the torches and lamp around it, while torches, key and exit glow by themselves. Redraw the picture whenever a visible guard moves\n- A guard notices the player in any direction, but only with a clear line of sight, from up to 7 squares when the lamp is open and 2.5 when it is dim. Keep these numbers in RULES too\n- A guard that loses sight walks to the last place it saw light, not to the player, so light can be used to mislead it\n- Touching a guard costs one of six candles, shown under the view, with one second of safety after. At zero, the level starts again from the same seed\n- Put the noticing rule in src/rules.js as well, with no drawing in it. That file loads before game.js and is exported for Node\n- tests/lamp.mjs proves that a guard 5 squares away notices an open lamp and not a dim one, and that a wall blocks both. At the end, run tools/bake.mjs again\n- Out of scope: weapons, levelling up and more than one kind of guard"
+    },
+    {
+      "label": "DELEGATE",
+      "title": "Add a story that never dead-ends, and save the run",
+      "body": "Write your conversations as data, not code. Each one is a set of short passages, and each reply names the passage it leads to. That makes the writing easy to change. It also means a short script can check every reply and find the ones that lead nowhere. Saving is just as simple, because everything about the run already lives in one plain object. Save the seed and not the level, because the seed can grow the level again. Write the words yourself. Two or three conversations are enough for a first game.",
+      "why": "Both parts have a clear format and a test that says whether they work. The writing is yours, but the machinery is safe to hand over.",
+      "check": "You change one reply so that it leads to a passage that does not exist, and the checker names it. You put it back, play for a minute, reload the page, and carry on from the same place.",
+      "links": [
+        {
+          "label": "Compare: our conversations",
+          "url": "https://github.com/Sage-is/lamplighter/blob/cc06eac1407969a24ccb646ea489ba3af3985120/src/story.js"
+        },
+        {
+          "label": "Compare: our dead-end checker",
+          "url": "https://github.com/Sage-is/lamplighter/blob/cc06eac1407969a24ccb646ea489ba3af3985120/tests/dialog.js"
+        }
+      ],
+      "prompt": "Add conversations and saving to the game, building on src/game.js and src/levels.js. Requirements:\n\n- src/story.js holds one global called STORY, also exported for Node. Each conversation is a set of named passages: { say, replies: [[text, nextNameOrNull]] }, starting at one called open\n- Write one short placeholder conversation, clearly marked, for me to replace with my own words\n- Levels.make also returns a guide position that can be reached before the door. Extend tests/levels.mjs to check it, and draw the guide so nobody takes it for a guard\n- Pressing F or a Talk button near the guide opens a dialog with the replies as real buttons. Arrow keys and Enter work too\n- Ignore new key presses for half a second after a dialog opens, so the key that opened it does not also choose a reply. The game stands still while it is open\n- tests/story.mjs fails on a reply that leads nowhere, a passage nothing leads to, and a passage from which no chain of replies reaches null\n- Save g to localStorage every few seconds and when the page is hidden, with a version number. Save the seed, never the level, and start fresh if the version is different, the data is broken, or the address names another seed\n- Add an npm test script that runs every file in tests/, then run tools/bake.mjs and the packer again at the end"
+    },
+    {
+      "label": "MANUALLY",
+      "title": "Publish it, put it on a phone, and watch someone play",
+      "body": "Put the packed file on any static host that gives you HTTPS, such as Cloudflare Pages or GitHub Pages. Browsers need HTTPS before a page can work offline. For offline play, add a service worker, a small second file that keeps a copy of the page. Ours is short, and you can start from it if you keep to its licence, the AGPL, which asks you to share your source with your players. Change its two mentions of our game to yours, and register it from your page. Then comes the most useful hour of the project. Give your phone to someone who has not seen the game, and say nothing. Do not explain or point. Write down where they stop, what they try first, and what they never find. Then fix one thing.",
+      "why": "The hosting account is yours, and no agent can watch a person's face when they get stuck.",
+      "check": "The game opens on your phone in airplane mode. You have written down three things you saw while someone else played, and you have changed one thing because of them.",
+      "links": [
+        {
+          "label": "Compare: our service worker",
+          "url": "https://github.com/Sage-is/lamplighter/blob/cc06eac1407969a24ccb646ea489ba3af3985120/dist/sw.js"
+        }
+      ],
+      "prompt": null
+    }
+  ],
+  "stretchGoals": [
+    "Give The Lamplighter's third chapter its own lamp rule and a boss to match. It has none yet. Send it to our repo as a pull request.",
+    "Design a boss that the player can only read during a flash of lightning, and make it fair for people who turn the flashes off",
+    "Make wall torches follow the same dithering as everything else in the view, which is still an open job in our game"
+  ],
+  "resources": [
+    {
+      "title": "The Lamplighter source code",
+      "url": "https://github.com/Sage-is/lamplighter",
+      "note": "The whole game, with its tests. Start with agent.md, which explains how the parts fit and lists mistakes we already made."
+    },
+    {
+      "title": "Lode's raycasting tutorial",
+      "url": "https://lodev.org/cgtutor/raycasting.html",
+      "note": "The clearest long explanation of the maths in step 3, with pictures of the curved-wall mistake."
+    },
+    {
+      "title": "Ordered dithering",
+      "url": "https://en.wikipedia.org/wiki/Ordered_dithering",
+      "note": "The repeating pattern used in step 4, and why it works."
+    },
+    {
+      "title": "Wave Function Collapse",
+      "url": "https://github.com/mxgmn/WaveFunctionCollapse",
+      "note": "The original project behind the level method in step 5, with many worked examples."
+    },
+    {
+      "title": "Using service workers",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers",
+      "note": "What the offline file in step 8 does, and why it needs HTTPS."
+    }
+  ]
+}
