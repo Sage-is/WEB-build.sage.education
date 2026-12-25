@@ -13,6 +13,15 @@
   <aside style="--p:0.5rem 0.8rem; --bl:3px solid {{ labelMeta.color }}; --size:0.85rem; --fs:italic">
     why {{ labelMeta.display | lower }}: {{ step.why }}
   </aside>
+  {% if step.check %}
+  <p style="--size:0.95rem; --m:0.8rem 0 0"><strong>Done when:</strong> {{ step.check }}</p>
+  {% endif %}
+  {# data-swap-off: a hosted project is a whole page, so it must not be swapped into the lesson. #}
+  {% if step.links %}
+  <p style="--d:flex; --fw:wrap; --g:0.4rem 1rem; --m:0.6rem 0 0; --size:0.9rem">
+    {% for link in step.links %}<a href="{{ link.url }}" data-swap-off rel="noopener" style="--d:inline-flex; --ai:center; --minh:2.75rem; --weight:700">{{ link.label }}</a>{% endfor %}
+  </p>
+  {% endif %}
   {% if step.prompt %}
   <details style="--mt:0.6rem">
     <summary>step prompt</summary>

@@ -1,0 +1,36 @@
+{
+  "slug": "lamplighter",
+  "origin": "first-party",
+  "name": "The Lamplighter",
+  "site": "https://build.sage.education/play/lamplighter/",
+  "repo": "https://github.com/Sage-is/lamplighter",
+  "category": "games",
+  "subcategory": "first-person adventure",
+  "tagline": "Carry a flame through five haunted buildings, and learn when to open your lamp and when to stay dark",
+  "verdict": "no",
+  "verdictSummary": "A room you can walk through is a weekend. A game with fair random levels, a rule worth learning and a story that never dead-ends is a capstone. The hard parts are proving the levels fair and tuning the game with real players.",
+  "moatTags": [
+    "execution-polish",
+    "content-rights"
+  ],
+  "about": "The Lamplighter is a Gothic first-person adventure in plain JavaScript. It has no framework and no dependencies, and the whole game packs into one HTML file of about 370 KB that also plays offline. The first two chapters have their own lamp rules and bosses. Chapters three to five have the basic rules only, so there is real work left to join.",
+  "alternatives": [
+    {
+      "name": "Freedoom",
+      "url": "https://freedoom.github.io",
+      "desc": "A complete free first-person shooter built on the Doom engine, with open levels, art and sound you can study."
+    },
+    {
+      "name": "Brogue: Community Edition",
+      "url": "https://github.com/BrogueCE/BrogueCE",
+      "desc": "A free dungeon crawler where every level grows from a seed, and light and stealth matter."
+    },
+    {
+      "name": "Shattered Pixel Dungeon",
+      "url": "https://shatteredpixel.com",
+      "desc": "An open-source dungeon crawler that has been tuned with its players for years, which is the part this lesson cannot give you."
+    }
+  ],
+  "priorArt": [],
+  "notes": "First-party entry. Written by Sage.Education about our own project, not sourced from canivibecodeit. The playable copy lives in data/play/lamplighter/."
+}
