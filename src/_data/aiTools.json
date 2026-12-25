@@ -1,0 +1,32 @@
+{
+  "mini": {
+    "name": "Sage.is mini",
+    "url": "https://github.com/Sage-is/ai-ui-mini",
+    "install": [
+      "brew tap sage-is/apps",
+      "brew install --cask sage-is/apps/mini"
+    ]
+  },
+  "others": [
+    {
+      "name": "Google Antigravity",
+      "url": "https://antigravity.google"
+    },
+    {
+      "name": "GitHub Copilot",
+      "url": "https://github.com/features/copilot"
+    },
+    {
+      "name": "Cursor",
+      "url": "https://cursor.com"
+    },
+    {
+      "name": "Claude Code",
+      "url": "https://claude.com/product/claude-code"
+    },
+    {
+      "name": "OpenCode",
+      "url": "https://opencode.ai"
+    }
+  ]
+}

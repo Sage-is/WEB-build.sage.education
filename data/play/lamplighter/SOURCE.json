@@ -1,10 +1,10 @@
 {
   "repo": "https://github.com/Sage-is/lamplighter",
-  "commit": "cc06eac1407969a24ccb646ea489ba3af3985120",
+  "commit": "e3e47e13db974315d9e06a238e708e5c823a1888",
   "files": {
     "index.html": {
       "from": "dist/lamplighter.html",
-      "sha256": "de35d4309b2c59ff28e19effeee165dbfd507e57fb9f2e9f33bc6d4cb59733c9"
+      "sha256": "368c67b26d32828fe2ff3c2e9352f70104f545844dffddcd80f2adda649b0347"
     },
     "sw.js": {
       "from": "dist/sw.js",

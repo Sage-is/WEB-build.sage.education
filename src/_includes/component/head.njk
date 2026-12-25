@@ -26,6 +26,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{% if title %}{{ title }} · {% endif %}{{ site.name }}</title>
   <meta name="description" content="{{ description or site.tagline }}" />
+  {# Share cards. A lesson may set overlay.share {image, alt}, a 1200x630 PNG. #}
+  {% set share = lesson.overlay.share if lesson and lesson.overlay else null %}
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="{{ site.name }}" />
+  <meta property="og:title" content="{{ title or site.name }}" />
+  <meta property="og:description" content="{{ description or site.tagline }}" />
+  <meta property="og:url" content="{{ site.url }}{{ page.url }}" />
+  {% if share %}
+  <meta property="og:image" content="{{ site.url }}{{ share.image }}" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="{{ share.alt }}" />
+  {% endif %}
+  <meta name="twitter:card" content="{{ "summary_large_image" if share else "summary" }}" />
   <meta name="generator" content="Startr" />
   {% if noindex %}<meta name="robots" content="noindex" />{% endif %}
   {% if env.pbUrl %}<meta name="pb-url" content="{{ env.pbUrl }}" />{% endif %}
